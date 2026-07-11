@@ -2,9 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles.css';
-import { registerSW } from 'virtual:pwa-register';
 
-registerSW({ immediate: true });
+if (import.meta.env.VITE_PREVIEW !== '1') {
+  import('virtual:pwa-register').then((m) => m.registerSW({ immediate: true }));
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
