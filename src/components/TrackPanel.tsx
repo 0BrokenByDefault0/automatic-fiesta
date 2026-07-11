@@ -2,11 +2,22 @@ import { useProjectStore } from '../state/projectStore';
 import { useUiStore } from '../state/uiStore';
 import { DRUM_PATTERNS, PROGRESSIONS } from '../constants/patterns';
 import { TrackType } from '../types';
+import { Knob } from './Knob';
 
 export function TrackPanel() {
   const project = useProjectStore((s) => s.project);
-  const { addTrack, removeTrack, duplicateTrack, toggleMute, clearTrack, applyDrumPattern, applyProgression } =
-    useProjectStore.getState();
+  const {
+    addTrack,
+    removeTrack,
+    duplicateTrack,
+    toggleMute,
+    toggleSolo,
+    setTrackVolume,
+    clearTrack,
+    humanizeTrack,
+    applyDrumPattern,
+    applyProgression
+  } = useProjectStore.getState();
   const selectedId = useUiStore((s) => s.selectedTrackId) ?? project.tracks[0]?.id;
   const select = (id: string) => useUiStore.getState().set({ selectedTrackId: id });
   const selected = project.tracks.find((t) => t.id === selectedId);
@@ -28,8 +39,18 @@ export function TrackPanel() {
           <li key={t.id} className={t.id === selectedId ? 'selected' : ''} onClick={() => select(t.id)}>
             <span className="swatch" style={{ background: t.color }} />
             <span className="tname">{t.name}</span>
+            <Knob
+              label=""
+              size={26}
+              min={-24}
+              max={6}
+              defaultValue={0}
+              value={t.volume}
+              onChange={(v) => setTrackVolume(t.id, v)}
+              format={(v) => `${v > 0 ? '+' : ''}${v}`}
+            />
             <button
-              className={`mini ${t.muted ? 'muted' : ''}`}
+              className={`mini ${t.muted ? 'active-red' : ''}`}
               title={t.muted ? 'Unmute' : 'Mute'}
               onClick={(e) => {
                 e.stopPropagation();
@@ -37,6 +58,16 @@ export function TrackPanel() {
               }}
             >
               M
+            </button>
+            <button
+              className={`mini ${t.solo ? 'active-blue' : ''}`}
+              title="Solo"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleSolo(t.id);
+              }}
+            >
+              S
             </button>
             <button
               className="mini"
@@ -62,9 +93,14 @@ export function TrackPanel() {
         ))}
       </ul>
       {selected && (
-        <button className="clear" onClick={() => clearTrack(selected.id)}>
-          Clear "{selected.name}"
-        </button>
+        <div className="row-buttons">
+          <button onClick={() => clearTrack(selected.id)}>Clear</button>
+          {selected.type !== 'chord' && (
+            <button onClick={() => humanizeTrack(selected.id)} title="Randomize velocities for a human feel">
+              Humanize
+            </button>
+          )}
+        </div>
       )}
 
       {selected?.type === 'drum' && (

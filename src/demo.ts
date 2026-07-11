@@ -2,7 +2,7 @@ import { Project, Track, uid, STEPS_PER_BAR, PITCH_MAX } from './types';
 import { DRUM_PATTERNS } from './constants/patterns';
 import { chordForDegree } from './music/theory';
 
-const colorFor = { drum: '#f59e0b', chord: '#7c5cf6', melody: '#22c55e' } as const;
+const colorFor = { drum: '#37536F', chord: '#6E8DB4', melody: '#8FA9C6' } as const;
 
 export function makeTrack(type: Track['type'], name?: string): Track {
   return {
@@ -11,6 +11,8 @@ export function makeTrack(type: Track['type'], name?: string): Track {
     name: name ?? (type === 'drum' ? 'Drums' : type === 'chord' ? 'Chords' : 'Melody'),
     color: colorFor[type],
     muted: false,
+    solo: false,
+    volume: 0,
     notes: []
   };
 }
@@ -40,7 +42,8 @@ export function makeDemoProject(): Project {
     id: uid(),
     name: 'My First Loop',
     bpm: 90,
-    swing: 0,
+    swing: 22,
+    fx: { drive: 30, crush: 25, dust: 40 },
     lengthBars: 4,
     key: 'C',
     scale: 'major',

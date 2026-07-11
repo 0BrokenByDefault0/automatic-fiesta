@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { temporal } from 'zundo';
-import { Note, Project, Track, STEPS_PER_BAR, PITCH_MAX, totalSteps, uid } from '../types';
+import { Note, Project, ProjectFx, Track, STEPS_PER_BAR, PITCH_MAX, totalSteps, uid, normalizeProject } from '../types';
 import { DrumPattern, Progression } from '../constants/patterns';
 import { chordForDegree } from '../music/theory';
 import { makeDemoProject, makeTrack } from '../demo';
@@ -16,6 +16,12 @@ interface ProjectState {
   removeTrack: (trackId: string) => void;
   duplicateTrack: (trackId: string) => void;
   toggleMute: (trackId: string) => void;
+  toggleSolo: (trackId: string) => void;
+  setTrackVolume: (trackId: string, volume: number) => void;
+  setFx: (partial: Partial<ProjectFx>) => void;
+  cycleVelocity: (trackId: string, laneIndex: number, step: number) => void;
+  humanizeTrack: (trackId: string) => void;
+  assignSample: (trackId: string, laneIndex: number, sampleId: string | null) => void;
   clearTrack: (trackId: string) => void;
   applyDrumPattern: (trackId: string, pattern: DrumPattern) => void;
   applyProgression: (trackId: string, prog: Progression) => void;
@@ -31,7 +37,7 @@ export const useProjectStore = create<ProjectState>()(
   temporal(
     (set) => ({
       project: makeDemoProject(),
-      setProject: (project) => set({ project }),
+      setProject: (project) => set({ project: normalizeProject(project) }),
       update: (partial) =>
         set((s) => {
           const p = touch({ ...s.project, ...partial });
@@ -84,6 +90,40 @@ export const useProjectStore = create<ProjectState>()(
           return { project: touch({ ...s.project, tracks: [...s.project.tracks, copy] }) };
         }),
       toggleMute: (trackId) => set((s) => ({ project: mapTrack(s.project, trackId, (t) => ({ ...t, muted: !t.muted })) })),
+      toggleSolo: (trackId) => set((s) => ({ project: mapTrack(s.project, trackId, (t) => ({ ...t, solo: !t.solo })) })),
+      setTrackVolume: (trackId, volume) =>
+        set((s) => ({ project: mapTrack(s.project, trackId, (t) => ({ ...t, volume })) })),
+      setFx: (partial) => set((s) => ({ project: touch({ ...s.project, fx: { ...s.project.fx, ...partial } }) })),
+      cycleVelocity: (trackId, laneIndex, step) =>
+        set((s) => ({
+          project: mapTrack(s.project, trackId, (t) => ({
+            ...t,
+            notes: t.notes.map((n) => {
+              if (n.laneIndex !== laneIndex || n.startStep !== step) return n;
+              const next = n.velocity >= 112 ? 96 : n.velocity >= 80 ? 64 : n.velocity >= 52 ? 40 : 127;
+              return { ...n, velocity: next };
+            })
+          }))
+        })),
+      humanizeTrack: (trackId) =>
+        set((s) => ({
+          project: mapTrack(s.project, trackId, (t) => ({
+            ...t,
+            notes: t.notes.map((n) => {
+              const base = n.startStep % 4 === 0 ? 112 : 78;
+              const v = Math.round(base + (Math.random() * 34 - 17));
+              return { ...n, velocity: Math.max(36, Math.min(127, v)) };
+            })
+          }))
+        })),
+      assignSample: (trackId, laneIndex, sampleId) =>
+        set((s) => ({
+          project: mapTrack(s.project, trackId, (t) => {
+            const sampleMap = [...(t.sampleMap ?? [null, null, null, null, null, null])];
+            sampleMap[laneIndex] = sampleId;
+            return { ...t, sampleMap };
+          })
+        })),
       clearTrack: (trackId) => set((s) => ({ project: mapTrack(s.project, trackId, (t) => ({ ...t, notes: [] })) })),
       applyDrumPattern: (trackId, pattern) =>
         set((s) => ({

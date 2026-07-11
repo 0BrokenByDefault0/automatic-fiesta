@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useProjectStore, undo, redo } from './state/projectStore';
 import { useUiStore, dismissTour } from './state/uiStore';
 import { loadSavedProject, startAutosave } from './storage';
+import { useSampleStore } from './state/sampleStore';
 import { TopBar } from './components/TopBar';
 import { TrackPanel } from './components/TrackPanel';
 import { GridCanvas } from './components/GridCanvas';
@@ -20,6 +21,7 @@ export default function App() {
         useProjectStore.temporal.getState().clear();
       }
     });
+    useSampleStore.getState().load();
     const unsub = startAutosave();
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {

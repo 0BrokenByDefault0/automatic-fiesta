@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Tone from 'tone';
 import { useProjectStore, undo, redo } from '../state/projectStore';
 import { useUiStore } from '../state/uiStore';
@@ -20,6 +20,7 @@ export function TopBar() {
   const playing = useUiStore((s) => s.playing);
   const [canInstall, setCanInstall] = useState(false);
   const [rendering, setRendering] = useState(false);
+  const taps = useRef<number[]>([]);
 
   useEffect(() => {
     const id = setInterval(() => setCanInstall(!!deferredInstall), 1500);
@@ -31,11 +32,23 @@ export function TopBar() {
     if (Tone.getTransport().state === 'started') applyTransportSettings({ ...project, ...partial });
   };
 
+  const tapTempo = () => {
+    const now = performance.now();
+    taps.current = taps.current.filter((t) => now - t < 2500);
+    taps.current.push(now);
+    if (taps.current.length >= 2) {
+      const iv = (taps.current[taps.current.length - 1] - taps.current[0]) / (taps.current.length - 1);
+      set({ bpm: Math.max(40, Math.min(220, Math.round(60000 / iv))) });
+    }
+  };
+
   return (
     <header className="topbar">
-      <span className="logo">GrooveBox</span>
-      <button className={`play ${playing ? 'stop' : ''}`} onClick={() => (playing ? stop() : play())}>
-        {playing ? '■ Stop' : '▶ Play'}
+      <span className="logo">
+        GROOVE<b>BOX</b>
+      </span>
+      <button className={`transport ${playing ? 'stop' : 'play'}`} onClick={() => (playing ? stop() : play())} title="Play/Stop (Space)">
+        {playing ? '■' : '▶'}
       </button>
       <label>
         BPM
@@ -47,12 +60,11 @@ export function TopBar() {
           onChange={(e) => set({ bpm: Math.max(40, Math.min(220, +e.target.value || 90)) })}
         />
       </label>
+      <button onClick={tapTempo} title="Tap 2+ times to set tempo">
+        TAP
+      </button>
       <label>
-        Swing
-        <input type="range" min={0} max={100} value={project.swing} onChange={(e) => set({ swing: +e.target.value })} />
-      </label>
-      <label>
-        Bars
+        BARS
         <select value={project.lengthBars} onChange={(e) => set({ lengthBars: +e.target.value as Project['lengthBars'] })}>
           {[1, 2, 4, 8].map((b) => (
             <option key={b} value={b}>{b}</option>
@@ -60,21 +72,21 @@ export function TopBar() {
         </select>
       </label>
       <label>
-        Key
+        KEY
         <select value={project.key} onChange={(e) => set({ key: e.target.value })}>
           {KEYS.map((k) => (
             <option key={k}>{k}</option>
           ))}
         </select>
         <select value={project.scale} onChange={(e) => set({ scale: e.target.value as Project['scale'] })}>
-          <option value="major">major</option>
-          <option value="minor">minor</option>
+          <option value="major">MAJ</option>
+          <option value="minor">MIN</option>
         </select>
       </label>
       <span className="spacer" />
       <button onClick={undo} title="Undo (Ctrl+Z)">↩</button>
-      <button onClick={redo} title="Redo">↪</button>
-      <button onClick={() => exportMidi(project)}>MIDI ⬇</button>
+      <button onClick={redo} title="Redo (Ctrl+Shift+Z)">↪</button>
+      <button onClick={() => exportMidi(project)}>MIDI</button>
       <button
         disabled={rendering}
         onClick={async () => {
@@ -86,11 +98,11 @@ export function TopBar() {
           }
         }}
       >
-        {rendering ? 'Rendering…' : 'WAV ⬇'}
+        {rendering ? '…' : 'WAV'}
       </button>
       {canInstall && (
         <button className="install" onClick={() => deferredInstall?.prompt()}>
-          Install
+          INSTALL
         </button>
       )}
     </header>

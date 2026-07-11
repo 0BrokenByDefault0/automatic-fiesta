@@ -8,12 +8,13 @@ import { download } from './download';
 export async function exportWav(p: Project) {
   const spStep = 60 / p.bpm / 4;
   const duration = totalSteps(p) * spStep + 1; // 1s tail
+  const anySolo = p.tracks.some((t) => t.solo);
   const rendered = await Tone.Offline(() => {
-    const inst = buildInstruments();
+    const inst = buildInstruments(p.fx);
     for (const track of p.tracks) {
       for (const n of track.notes) {
         const swingDelay = n.startStep % 2 === 1 ? (p.swing / 100) * spStep * 0.5 : 0;
-        triggerNote(inst, track, n, n.startStep * spStep + swingDelay + 0.02, p.bpm);
+        triggerNote(inst, track, n, n.startStep * spStep + swingDelay + 0.02, p.bpm, anySolo);
       }
     }
   }, duration);

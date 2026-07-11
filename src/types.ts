@@ -20,7 +20,18 @@ export interface Track {
   name: string;
   color: string;
   muted: boolean;
+  solo: boolean;
+  volume: number; // dB, -24..+6
+  /** Drum tracks: sample id per lane, null/undefined = built-in synth. */
+  sampleMap?: (string | null)[];
   notes: Note[];
+}
+
+/** Master texture chain, all 0-100. */
+export interface ProjectFx {
+  drive: number;
+  crush: number;
+  dust: number; // darkening lowpass
 }
 
 export interface Project {
@@ -31,9 +42,17 @@ export interface Project {
   lengthBars: 1 | 2 | 4 | 8;
   key: string; // 'C', 'C#', ...
   scale: ScaleType;
+  fx: ProjectFx;
   tracks: Track[];
   updatedAt: number;
 }
+
+/** Backfill fields missing from projects saved by older versions. */
+export const normalizeProject = (p: Project): Project => ({
+  ...p,
+  fx: p.fx ?? { drive: 0, crush: 0, dust: 0 },
+  tracks: p.tracks.map((t) => ({ ...t, solo: t.solo ?? false, volume: t.volume ?? 0 }))
+});
 
 export interface DrumLane {
   name: string;
