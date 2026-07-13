@@ -44,7 +44,7 @@ export default function App() {
         <main className="main">
           {track ? (
             <>
-              <div className="track-title" style={{ color: track.color }}>
+              <div className="track-title">
                 {track.name} <span className="ttype">{track.type}</span>
               </div>
               <GridCanvas key={`${track.id}-${project.lengthBars}`} track={track} project={project} />

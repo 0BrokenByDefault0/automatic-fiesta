@@ -101,7 +101,7 @@ export function ContextPanel({ trackId }: { trackId: string }) {
           {suggestChords(project.key, project.scale).map((c) => (
             <button
               key={c.roman}
-              className="chord"
+              className="chord-btn"
               onClick={() => {
                 auditionChord(c.pitches);
                 placeChord(track.id, Math.min(selectedBar, project.lengthBars - 1), c.pitches);

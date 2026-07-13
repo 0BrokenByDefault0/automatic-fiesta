@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import { ThemeName, applyTheme, initialTheme } from '../theme';
 
 interface UiState {
+  theme: ThemeName;
   selectedTrackId: string | null;
   selectedBar: number;
   playing: boolean;
@@ -10,7 +12,11 @@ interface UiState {
   set: (partial: Partial<UiState>) => void;
 }
 
+const startTheme = initialTheme();
+applyTheme(startTheme);
+
 export const useUiStore = create<UiState>((set) => ({
+  theme: startTheme,
   selectedTrackId: null,
   selectedBar: 0,
   playing: false,

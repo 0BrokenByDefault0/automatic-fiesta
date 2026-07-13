@@ -1,17 +1,47 @@
-/* GrooveBox hardware face — cream panel, powder-blue controls, vermilion state.
-   Deliberately single-theme: it's an instrument, not a document. */
+/* GrooveBox hardware face. Two switchable identities via data-theme:
+   "lemonade" — pale lemon cream, coral controls, yellow accents.
+   "morning"  — deep hot-spring teal, green controls, orange accents. */
 * { box-sizing: border-box; margin: 0; }
-:root {
-  --paper: #EDE7DB;
-  --panel: #E4DDCD;
-  --ink: #17161A;
-  --ink-soft: #56524A;
-  --blue: #9AB3CD;
-  --blue-deep: #6E8DB4;
-  --red: #D9412E;
-  --line: #C7BFAD;
-  --line-strong: #4A4742;
+
+:root, :root[data-theme='lemonade'] {
+  --paper: #F9F1D0;        /* page ground */
+  --panel: #F3E3BC;        /* side panels */
+  --field: #FDF7E0;        /* inputs */
+  --ink: #5A3226;
+  --ink-soft: #A06A54;
+  --line: #E8D4A6;
+  --line-strong: #5A3226;
+  --control: #EFA88F;      /* knob disc / active chips */
+  --control-deep: #E08163;
+  --needle: #5A3226;
+  --hot: #D14B24;          /* record-red state */
+  --alt: #F2D65E;          /* secondary accent */
+  --head-bg: #472A20;      /* black-strip header */
+  --head-fg: #F9F1D0;
+  --head-dim: #C7A18E;
+  --head-field: #5C382B;
+  --head-line: #6E4634;
 }
+:root[data-theme='morning'] {
+  --paper: #16363F;
+  --panel: #0F272E;
+  --field: #1D434E;
+  --ink: #EDEBD3;
+  --ink-soft: #93AC9B;
+  --line: #24505B;
+  --line-strong: #6FA04F;
+  --control: #6FA04F;
+  --control-deep: #8FBF5C;
+  --needle: #0C1F24;
+  --hot: #D98E2B;
+  --alt: #B77E4E;
+  --head-bg: #0B1E24;
+  --head-fg: #EDEBD3;
+  --head-dim: #7E9B8B;
+  --head-field: #173840;
+  --head-line: #2A5560;
+}
+
 html, body, #root { height: 100%; }
 body {
   background: var(--paper); color: var(--ink);
@@ -24,10 +54,10 @@ button {
   border-radius: 2px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 12px;
   min-height: 34px; text-transform: uppercase; letter-spacing: 0.05em;
 }
-button:hover { background: #fff9; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+button:hover { filter: brightness(1.06); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--hot); outline-offset: 1px; }
 input, select {
-  background: #F5F0E6; color: var(--ink); border: 1px solid var(--line-strong);
+  background: var(--field); color: var(--ink); border: 1px solid var(--line-strong);
   border-radius: 2px; padding: 5px 8px; font: inherit;
 }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
@@ -39,26 +69,25 @@ h3 {
 
 .app { display: flex; flex-direction: column; height: 100%; }
 
-/* ── black instrument header ─────────────────────────── */
+/* ── header strip ────────────────────────────────────── */
 .topbar {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 8px 14px; background: var(--ink); color: #EDE7DB;
+  padding: 8px 14px; background: var(--head-bg); color: var(--head-fg);
 }
 .logo { font-weight: 400; letter-spacing: 0.06em; font-size: 15px; margin-right: 8px; }
 .logo b { font-weight: 800; }
 .topbar label {
-  display: flex; align-items: center; gap: 6px; color: #A8A398;
+  display: flex; align-items: center; gap: 6px; color: var(--head-dim);
   font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em;
 }
-.topbar button { background: transparent; color: #EDE7DB; border-color: #56524A; }
-.topbar button:hover { background: #ffffff14; }
-.topbar input, .topbar select { background: #26242B; color: #EDE7DB; border-color: #56524A; }
+.topbar button { background: transparent; color: var(--head-fg); border-color: var(--head-line); }
+.topbar input, .topbar select { background: var(--head-field); color: var(--head-fg); border-color: var(--head-line); }
 .topbar input[type='number'] { width: 58px; }
 .topbar .spacer { flex: 1; }
 .transport { font-size: 15px; min-width: 46px; }
-.transport.play { background: var(--blue); color: var(--ink); border-color: var(--blue); }
-.transport.stop { background: var(--red); color: #fff; border-color: var(--red); }
-.install { border-color: var(--blue) !important; color: var(--blue) !important; }
+.transport.play { background: var(--control); color: var(--needle); border-color: var(--control); }
+.transport.stop { background: var(--hot); color: #fff; border-color: var(--hot); }
+.install { border-color: var(--control) !important; color: var(--control) !important; }
 
 /* ── body panels ─────────────────────────────────────── */
 .body { display: flex; flex: 1; min-height: 0; }
@@ -75,29 +104,33 @@ h3 {
   display: flex; align-items: center; gap: 5px; padding: 5px 7px;
   border: 1px solid var(--line); background: var(--paper); cursor: pointer;
 }
-.track-list li.selected { border-color: var(--line-strong); box-shadow: inset 3px 0 0 var(--red); }
+.track-list li.selected { border-color: var(--line-strong); box-shadow: inset 3px 0 0 var(--hot); }
 .track-list .tname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .track-list .knob { width: 34px !important; }
 .track-list .knob .knob-value { display: none; }
 .swatch { width: 9px; height: 9px; flex-shrink: 0; }
+.swatch.drum { background: var(--control-deep); }
+.swatch.chord { background: var(--hot); }
+.swatch.melody { background: var(--alt); }
 .mini { padding: 2px 5px; min-height: 22px; font-size: 10px; }
-.mini.active-red { background: var(--red); color: #fff; border-color: var(--red); }
-.mini.active-blue { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); }
-.pattern, .chord { display: block; width: 100%; text-align: left; margin-bottom: 6px; text-transform: none; }
+.mini.active-red { background: var(--hot); color: #fff; border-color: var(--hot); }
+.mini.active-blue { background: var(--control); color: var(--needle); border-color: var(--control); }
+.pattern, .chord-btn { display: block; width: 100%; text-align: left; margin-bottom: 6px; text-transform: none; }
 .row-buttons { display: flex; gap: 6px; }
 .row-buttons button { flex: 1; font-size: 10px; }
 
 /* ── knobs ───────────────────────────────────────────── */
 .knob { display: flex; flex-direction: column; align-items: center; gap: 2px; user-select: none; }
-.knob-label {
-  font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft);
-}
+.knob-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }
 .knob-value { font-size: 10px; color: var(--ink); }
 .knob-row { display: flex; gap: 4px; justify-content: space-between; }
+.knob-disc { fill: var(--control); }
+.knob-needle { stroke: var(--needle); }
+.knob-tick { fill: var(--hot); }
 
 /* ── main grid ───────────────────────────────────────── */
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 12px; gap: 8px; }
-.track-title { font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; }
+.track-title { font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); }
 .track-title .ttype { color: var(--ink-soft); font-weight: 400; font-size: 10px; letter-spacing: 0.12em; }
 .grid-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .grid-toolbar { display: flex; align-items: center; gap: 8px; }
@@ -105,13 +138,11 @@ h3 {
 .bar-jump { display: flex; gap: 3px; }
 .bar-btn { min-height: 28px; padding: 2px 10px; font-size: 11px; }
 .chip { min-height: 28px; padding: 2px 10px; font-size: 10px; text-transform: none; }
-.chip.on { background: var(--blue); border-color: var(--blue-deep); }
+.chip.on { background: var(--control); border-color: var(--control-deep); color: var(--needle); }
 .zoom { display: flex; align-items: center; gap: 5px; }
 .zoom button { min-height: 28px; min-width: 30px; padding: 0; font-size: 14px; }
 
-.grid-scroll {
-  flex: 1; overflow: auto; border: 1px solid var(--line-strong); background: var(--paper);
-}
+.grid-scroll { flex: 1; overflow: auto; border: 1px solid var(--line-strong); background: var(--paper); }
 .ruler {
   position: sticky; top: 0; z-index: 3; display: flex; height: 24px;
   background: var(--panel); border-bottom: 1px solid var(--line-strong);
@@ -123,7 +154,7 @@ h3 {
 }
 .ruler-bar span { padding: 0 6px; }
 .ruler-bar i { flex: 1; height: 6px; border-left: 1px solid var(--line); align-self: flex-end; }
-.ruler-bar:hover { background: #fff6; }
+.ruler-bar:hover { filter: brightness(1.08); }
 .grid-inner { display: flex; width: max-content; }
 .grid-labels {
   position: sticky; left: 0; z-index: 2; background: var(--panel);
@@ -144,7 +175,7 @@ h3 {
   display: flex; flex-direction: column; gap: 16px;
 }
 .master .knob-row { padding: 4px 0; }
-.chord b { font-size: 15px; } .roman { color: var(--ink-soft); margin-left: 6px; }
+.chord-btn b { font-size: 15px; } .roman { color: var(--ink-soft); margin-left: 6px; }
 .tips { padding-left: 16px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
 .lane-row { display: flex; gap: 6px; margin-bottom: 5px; align-items: center; }
 .lane-name { min-height: 28px; padding: 2px 6px; font-size: 9px; width: 84px; flex-shrink: 0; text-align: left; }
@@ -153,7 +184,7 @@ h3 {
 
 /* ── tour ────────────────────────────────────────────── */
 .tour {
-  position: fixed; inset: 0; background: rgba(23,22,26,0.55); z-index: 10;
+  position: fixed; inset: 0; background: rgba(10,15,16,0.55); z-index: 10;
   display: flex; align-items: center; justify-content: center; padding: 20px;
 }
 .tour-card {
@@ -162,7 +193,7 @@ h3 {
 }
 .tour-card h2 { text-wrap: balance; }
 .tour-card ol { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
-.tour-card button { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.tour-card button { background: var(--head-bg); color: var(--head-fg); border-color: var(--head-bg); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   .grid-scroll { scroll-behavior: auto !important; }

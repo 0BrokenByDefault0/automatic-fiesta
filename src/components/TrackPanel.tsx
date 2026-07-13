@@ -37,7 +37,7 @@ export function TrackPanel() {
       <ul className="track-list">
         {project.tracks.map((t) => (
           <li key={t.id} className={t.id === selectedId ? 'selected' : ''} onClick={() => select(t.id)}>
-            <span className="swatch" style={{ background: t.color }} />
+            <span className={`swatch ${t.type}`} />
             <span className="tname">{t.name}</span>
             <Knob
               label=""

@@ -7,6 +7,7 @@ import { exportMidi } from '../export/midi';
 import { exportWav } from '../export/wav';
 import { KEYS } from '../music/theory';
 import { Project } from '../types';
+import { THEME_LABELS, ThemeName, applyTheme } from '../theme';
 
 let deferredInstall: { prompt: () => void } | null = null;
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -84,6 +85,21 @@ export function TopBar() {
         </select>
       </label>
       <span className="spacer" />
+      <label>
+        THEME
+        <select
+          value={useUiStore((s) => s.theme)}
+          onChange={(e) => {
+            const t = e.target.value as ThemeName;
+            applyTheme(t);
+            useUiStore.getState().set({ theme: t });
+          }}
+        >
+          {(Object.keys(THEME_LABELS) as ThemeName[]).map((t) => (
+            <option key={t} value={t}>{THEME_LABELS[t]}</option>
+          ))}
+        </select>
+      </label>
       <button onClick={undo} title="Undo (Ctrl+Z)">↩</button>
       <button onClick={redo} title="Redo (Ctrl+Shift+Z)">↪</button>
       <button onClick={() => exportMidi(project)}>MIDI</button>

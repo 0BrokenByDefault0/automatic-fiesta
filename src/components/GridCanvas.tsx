@@ -4,6 +4,7 @@ import { pitchName } from '../music/theory';
 import { useProjectStore } from '../state/projectStore';
 import { useUiStore } from '../state/uiStore';
 import { audition, currentStep } from '../audio/engine';
+import { GRID_COLORS } from '../theme';
 
 const isBlackKey = (midi: number) => [1, 3, 6, 8, 10].includes(midi % 12);
 const LABEL_W = 76;
@@ -44,26 +45,27 @@ export function GridCanvas({ track, project }: { track: Track; project: Project 
       const p = useProjectStore.getState().project;
       const t = p.tracks.find((x) => x.id === track.id);
       const ui = useUiStore.getState();
+      const c = GRID_COLORS[ui.theme];
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      // paper rows, darker "black key" rows, alternating bar tint
+      // ground rows, darker "black key" rows, alternating bar tint
       for (let r = 0; r < rows; r++) {
         const black = !isDrum && isBlackKey(PITCH_MAX - r);
-        ctx.fillStyle = black ? '#E4DDCD' : '#EFE9DC';
+        ctx.fillStyle = black ? c.rowAlt : c.row;
         ctx.fillRect(0, r * cellH, width, cellH);
       }
       for (let bar = 0; bar < p.lengthBars; bar++) {
         if (bar % 2 === 1) {
-          ctx.fillStyle = 'rgba(23,22,26,0.035)';
+          ctx.fillStyle = c.barTint;
           ctx.fillRect(bar * STEPS_PER_BAR * cellW, 0, STEPS_PER_BAR * cellW, height);
         }
         if (isChord && bar === ui.selectedBar) {
-          ctx.fillStyle = 'rgba(217,65,46,0.08)';
+          ctx.fillStyle = c.selBar;
           ctx.fillRect(bar * STEPS_PER_BAR * cellW, 0, STEPS_PER_BAR * cellW, height);
         }
       }
       for (let s = 0; s <= steps; s++) {
-        ctx.strokeStyle = s % 16 === 0 ? '#4A4742' : s % 4 === 0 ? '#B2AA96' : '#D4CDBB';
+        ctx.strokeStyle = s % 16 === 0 ? c.lineBar : s % 4 === 0 ? c.lineBeat : c.line;
         ctx.lineWidth = s % 16 === 0 ? 1.5 : 1;
         ctx.beginPath();
         ctx.moveTo(s * cellW + 0.5, 0);
@@ -72,38 +74,38 @@ export function GridCanvas({ track, project }: { track: Track; project: Project 
       }
       ctx.lineWidth = 1;
       for (let r = 0; r <= rows; r++) {
-        ctx.strokeStyle = '#D4CDBB';
+        ctx.strokeStyle = c.line;
         ctx.beginPath();
         ctx.moveTo(0, r * cellH + 0.5);
         ctx.lineTo(width, r * cellH + 0.5);
         ctx.stroke();
       }
-      // notes: powder blue blocks, darker with velocity, red accent tick when hot
+      // notes: theme blocks, darker with velocity, accent tick when hot
       if (t) {
         for (const n of t.notes) {
           const x = n.startStep * cellW;
           const y = n.laneIndex * cellH;
           const w = n.lengthSteps * cellW - 4;
-          ctx.fillStyle = '#8FA9C6';
+          ctx.fillStyle = c.note;
           ctx.globalAlpha = 0.45 + (n.velocity / 127) * 0.55;
           ctx.beginPath();
           ctx.roundRect(x + 2, y + 2, w, cellH - 4, 3);
           ctx.fill();
           ctx.globalAlpha = 1;
-          ctx.strokeStyle = '#17161A';
+          ctx.strokeStyle = c.noteStroke;
           ctx.strokeRect(x + 2.5, y + 2.5, w - 1, cellH - 5);
           if (n.velocity >= 112) {
-            ctx.fillStyle = '#D9412E';
+            ctx.fillStyle = c.accent;
             ctx.fillRect(x + 4, y + 4, 4, cellH - 8);
           }
         }
       }
-      // playhead: red hairline
+      // playhead hairline
       const cur = currentStep(p);
       if (cur >= 0 && cur < steps) {
-        ctx.fillStyle = 'rgba(217,65,46,0.1)';
+        ctx.fillStyle = c.selBar;
         ctx.fillRect(cur * cellW, 0, cellW, height);
-        ctx.fillStyle = '#D9412E';
+        ctx.fillStyle = c.playhead;
         ctx.fillRect(cur * cellW - 1, 0, 2, height);
         if (ui.playing && ui.follow && scrollRef.current && !drag.current) {
           const sc = scrollRef.current;

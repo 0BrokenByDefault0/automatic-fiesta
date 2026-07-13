@@ -48,17 +48,17 @@ export function Knob({ label, value, min, max, onChange, format, size = 46, defa
         aria-valuemax={max}
         aria-valuenow={value}
       >
-        <circle cx={r} cy={r} r={r - 1} fill="#9AB3CD" />
+        <circle className="knob-disc" cx={r} cy={r} r={r - 1} />
         <line
+          className="knob-needle"
           x1={r}
           y1={r}
           x2={r + (r - 7) * Math.cos(((angle - 90) * Math.PI) / 180)}
           y2={r + (r - 7) * Math.sin(((angle - 90) * Math.PI) / 180)}
-          stroke="#17161A"
           strokeWidth={2.5}
           strokeLinecap="round"
         />
-        <circle cx={tickX} cy={tickY} r={2.6} fill="#D9412E" />
+        <circle className="knob-tick" cx={tickX} cy={tickY} r={2.6} />
       </svg>
       <span className="knob-value">{format ? format(value) : `${value}`}</span>
     </div>
