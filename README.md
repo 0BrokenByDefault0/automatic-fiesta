@@ -4,6 +4,11 @@ Beginner-friendly drum & chord loop maker in the browser. Sketch a beat on a ste
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full design.
 
+**Now also on iOS**: [`ios/`](./ios/README.md) contains **GrooveBox: Third Eye** — a native
+AUv3 instrument + standalone iPhone app with the same drum engine, chord track, and
+Drive/Crush/Dust grime bus, in a psychedelic wireframe-cosmos UI. Loads in AUM,
+GarageBand, Loopy Pro, Logic for iPad, etc.
+
 ## Run
 
 ```bash
