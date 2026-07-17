@@ -13,15 +13,17 @@ struct StepGrid: View {
     @State private var didPaint = false
 
     var body: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 8) {
+        // Lanes are rows, so their names sit beside the rows, not above the columns.
+        HStack(spacing: 6) {
+            VStack(spacing: 0) {
                 ForEach(0..<lanes, id: \.self) { lane in
                     Text(GrooveEngine.laneNames[lane])
-                        .font(.system(size: 8, weight: .bold, design: .monospaced))
+                        .font(.system(size: 7, weight: .bold, design: .monospaced))
                         .foregroundColor(ThirdEye.lanes[lane].opacity(0.9))
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                 }
             }
+            .frame(width: 36)
             TimelineView(.periodic(from: .now, by: 1.0 / 20.0)) { _ in
                 Canvas { ctx, size in
                     draw(ctx: ctx, size: size, playStep: vm.engine.currentStep)
@@ -31,6 +33,7 @@ struct StepGrid: View {
             .contentShape(Rectangle())
             .gesture(gridGesture)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // Lanes are rows; steps are columns.
